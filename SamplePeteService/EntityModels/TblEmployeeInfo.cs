@@ -1,10 +1,11 @@
-﻿using System;
+﻿using SamplePeteService.Models;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 #nullable disable
 
-namespace SamplePeteService.Models
+namespace SamplePeteService.EntityModels
 {
     public partial class TblEmployeeInfo
     {

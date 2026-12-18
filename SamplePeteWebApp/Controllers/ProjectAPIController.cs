@@ -1,32 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using SamplePeteService;
-using SamplePeteService.Models;
+using SamplePeteService.EntityModels;
+using SamplePeteWeb.Helpers;
 
 namespace SamplePeteWeb.Controllers
 {
     [Route("api/CurrentProjects")]
     [ApiController]
-    public class ProjectAPIController : Controller
+    public class ProjectAPIController(IProjectService projectService) : Controller
     {
-        private readonly IProjectService _projectService;
-
-        public ProjectAPIController(IProjectService projectService)
-        {
-            _projectService = projectService;
-        }
+        private readonly IProjectService _projectService = projectService;
 
         [Route("Project")]
         [HttpPost]
         public async Task CreateProjectAsync(TblProject tblProject)
         {
-            // shave off the time portion and UTC info, the JQuery date picker brings that in
-            tblProject.StartDate = tblProject.StartDate.Date;
-            tblProject.StartDate = DateTime.SpecifyKind(tblProject.StartDate, DateTimeKind.Unspecified);
-            tblProject.EndDate = tblProject.EndDate.Date;
-            tblProject.EndDate = DateTime.SpecifyKind(tblProject.EndDate, DateTimeKind.Unspecified);
+            DateHelper.NormalizeProjectDates(tblProject);
 
             await _projectService.CreateProjectAsync(tblProject).ConfigureAwait(false);
         }
@@ -44,11 +35,7 @@ namespace SamplePeteWeb.Controllers
         [ValidateAntiForgeryToken]
         public async Task UpdateProjectAsync(TblProject tblProject)
         {
-            // shave off the time portion and UTC info, the JQuery date picker brings that in
-            tblProject.StartDate = tblProject.StartDate.Date;
-            tblProject.StartDate = DateTime.SpecifyKind(tblProject.StartDate, DateTimeKind.Unspecified);
-            tblProject.EndDate = tblProject.EndDate.Date;
-            tblProject.EndDate = DateTime.SpecifyKind(tblProject.EndDate, DateTimeKind.Unspecified);
+            DateHelper.NormalizeProjectDates(tblProject);
 
             await _projectService.UpdateProjectAsync(tblProject).ConfigureAwait(false);
         }

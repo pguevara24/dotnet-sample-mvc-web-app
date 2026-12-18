@@ -2,20 +2,15 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using SamplePeteService;
-using SamplePeteService.Models;
+using SamplePeteService.EntityModels;
 
 namespace SamplePeteWeb.Controllers
 {
     [Route("api/EmployeeAPI")]
     [ApiController]
-    public class EmployeeAPIController : Controller
+    public class EmployeeAPIController(IEmployeeService employeeService) : Controller
     {
-        private readonly IEmployeeService _employeeService;
-
-        public EmployeeAPIController(IEmployeeService employeeService)
-        {
-            _employeeService = employeeService;
-        }
+        private readonly IEmployeeService _employeeService = employeeService;
 
         [Route("Employee")]
         [HttpPost]
@@ -35,7 +30,7 @@ namespace SamplePeteWeb.Controllers
         [HttpPatch]
         public async Task UpdateEmployeeAsync(TblEmployeeInfo tblEmployeeInfo)
         {
-            await _employeeService.CreateEmployeeAsync(tblEmployeeInfo).ConfigureAwait(false);
+            await _employeeService.UpdateEmployeeAsync(tblEmployeeInfo).ConfigureAwait(false);
         }
 
         [Route("Employee")]
