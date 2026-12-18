@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SamplePeteService.EntityModels;
+using System;
 using System.ComponentModel.DataAnnotations;
 
 #nullable disable

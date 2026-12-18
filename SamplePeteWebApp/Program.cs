@@ -1,13 +1,18 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using SamplePeteService;
-using SamplePeteService.Models;
-using SamplePeteWebAppServiceCollection;
+using SamplePeteService.EntityModels;
+using SamplePeteWeb;
 
-var builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 bool UseInMemoryDatabase = builder.Configuration.GetSection("PeteSampleAppSettings:UseInMemoryDatabase").Value != null && bool.Parse(builder.Configuration.GetSection("PeteSampleAppSettings:UseInMemoryDatabase").Value);
 
@@ -28,7 +33,7 @@ builder.Services.AddControllersWithViews();
 // Add services to the container.
 builder.Services.AddRazorPages();
 
-var app = builder.Build();
+WebApplication app = builder.Build();
 
 if (builder.Environment.IsDevelopment())
 {
@@ -47,7 +52,12 @@ app.UseHttpsRedirection();
  */
 if (builder.Configuration.GetSection("PeteSampleAppSettings:SeedSampleProjects").Value != null && bool.Parse(builder.Configuration.GetSection("PeteSampleAppSettings:SeedSampleProjects").Value))
 {
-    SeedInMemoryDatabase();
+    await SeedInMemoryDatabase();
+}
+
+if (builder.Configuration.GetSection("PeteSampleAppSettings:SeedSampleEmployees").Value != null && bool.Parse(builder.Configuration.GetSection("PeteSampleAppSettings:SeedSampleEmployees").Value))
+{
+    await SeedEmployees();
 }
 
 app.UseStaticFiles();
@@ -62,49 +72,39 @@ app.MapRazorPages();
 
 app.Run();
 
-async void SeedInMemoryDatabase()
+async Task SeedInMemoryDatabase()
 {
+    string seedDataPath = Path.Combine(AppContext.BaseDirectory, "SeedData", "projects.json");
+    await using FileStream seedDataStream = File.OpenRead(seedDataPath);
+    List<TblProject> projects = await JsonSerializer.DeserializeAsync<List<TblProject>>(seedDataStream)
+        ?? throw new InvalidDataException($"Project seed data in '{seedDataPath}' is empty or invalid.");
+
     using IServiceScope scope = app.Services.CreateScope();
-    IProjectService projectService = (IProjectService)scope.ServiceProvider.GetService(typeof(IProjectService));
+    IProjectService projectService = scope.ServiceProvider.GetRequiredService<IProjectService>();
 
-    TblProject tblProject1 = new()
+    foreach (TblProject project in projects)
     {
-        ProjectName = "Sample Project 1",
-        StartDate = new System.DateTime(2020, 11, 2),
-        EndDate = new System.DateTime(2020, 11, 29)
-    };
-
-    await projectService.CreateProjectAsync(tblProject1).ConfigureAwait(false);
-
-    TblProject tblProject2 = new()
-    {
-        ProjectName = "Sample Project 2",
-        StartDate = new System.DateTime(2021, 10, 21),
-        EndDate = new System.DateTime(2021, 11, 1)
-    };
-
-    await projectService.CreateProjectAsync(tblProject2).ConfigureAwait(false);
-
-    TblProject tblProject3 = new()
-    {
-        ProjectName = "Sample Project 3",
-        StartDate = new System.DateTime(2019, 7, 15),
-        EndDate = new System.DateTime(2020, 1, 5)
-    };
-
-    await projectService.CreateProjectAsync(tblProject3).ConfigureAwait(false);
-
-    TblProject tblProject4 = new()
-    {
-        ProjectName = "Sample Project 4",
-        StartDate = new System.DateTime(2021, 1, 25),
-        EndDate = new System.DateTime(2021, 6, 6)
-    };
-
-    await projectService.CreateProjectAsync(tblProject4).ConfigureAwait(false);
+        await projectService.CreateProjectAsync(project).ConfigureAwait(false);
+    }
 }
 
-namespace SamplePeteWebAppServiceCollection
+async Task SeedEmployees()
+{
+    string seedDataPath = Path.Combine(AppContext.BaseDirectory, "SeedData", "employees.json");
+    await using FileStream seedDataStream = File.OpenRead(seedDataPath);
+    List<TblEmployeeInfo> employees = await JsonSerializer.DeserializeAsync<List<TblEmployeeInfo>>(seedDataStream)
+        ?? throw new InvalidDataException($"Employee seed data in '{seedDataPath}' is empty or invalid.");
+
+    using IServiceScope scope = app.Services.CreateScope();
+    IEmployeeService employeeService = scope.ServiceProvider.GetRequiredService<IEmployeeService>();
+
+    foreach (TblEmployeeInfo employee in employees)
+    {
+        await employeeService.CreateEmployeeAsync(employee).ConfigureAwait(false);
+    }
+}
+
+namespace SamplePeteWeb
 {
     public static class SamplePeteWebAppServiceCollection
     {

@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using SamplePeteService.EntityModels;
 using SamplePeteService.Models;
 
 #nullable disable

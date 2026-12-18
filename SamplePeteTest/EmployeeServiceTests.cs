@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SamplePeteService;
-using SamplePeteService.Models;
+using SamplePeteService.EntityModels;
 
 namespace SamplePeteTest
 {

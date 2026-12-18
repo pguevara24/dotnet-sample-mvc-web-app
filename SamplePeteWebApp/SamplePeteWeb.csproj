@@ -10,6 +10,8 @@
 
   <ItemGroup>
     <None Include="bundleconfig.json" />
+    <Content Update="SeedData\projects.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Update="SeedData\employees.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
