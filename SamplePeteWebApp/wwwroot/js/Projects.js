@@ -10,12 +10,13 @@ function WireEventsToElements() {
         $("#divEditProjectDialog").show();
 
         $("#divEditProjectDialog").dialog({
+            draggable: false,
             autoOpen: false,
             title: 'Edit Project',
             maxWidth: 600,
             maxHeight: 500,
             width: 600,
-            height: 400
+            height: 'auto'
         });
     });
 
@@ -137,13 +138,13 @@ function BuildDatatable(dataProjects) {
             {
                 data: null,
                 className: "dt-body-center editor-edit",
-                defaultContent: '<i class="fa fa-pencil"></i>',
+                defaultContent: '<i class="fa fa-pencil" style="cursor: pointer;" title="Edit Project"></i>',
                 orderable: false
             },
             {
                 data: null,
                 className: "dt-body-center editor-delete",
-                defaultContent: '<i class="fa fa-trash"></i>',
+                defaultContent: '<i class="fa fa-trash" style="cursor: pointer;" title="Delete Project"></i>',
                 orderable: false
             }
         ],

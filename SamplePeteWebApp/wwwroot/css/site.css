@@ -21,12 +21,12 @@ for details on configuring this project to bundle and minify static web assets. 
     text-align: center;
 }
 
-.create-project-link {
+.create-project-link, .create-employee-link {
     color: black;
     cursor: pointer;
 }
 
-.create-project-link:hover {
+.create-project-link:hover, .create-employee-link:hover {
     color: black;
     cursor: pointer;
     text-decoration: underline !important;
@@ -38,9 +38,14 @@ a.navbar-brand {
   word-break: break-all;
 }
 
+.ui-dialog-titlebar {
+    background-color: black !important;
+    color: white !important;
+}
+
 /* Provide sufficient contrast against white background */
 a {
-  color: #0366d6;
+    color: #0366d6;
 }
 
 .btn-primary {

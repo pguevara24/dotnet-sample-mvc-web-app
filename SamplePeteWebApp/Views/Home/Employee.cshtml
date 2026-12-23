@@ -8,6 +8,7 @@
 
 <div class="text-center"><h1 class="display-4 pt-1">Current Employees</h1></div>
 <br />
+<div id="divCreateEmployee" class="pb-3" style="display: none;"><a class="editor-create create-employee-link">+ Create new Employee</a></div>
 <div id="divEmployees" class="text-center"
      data-get-employees-url="@HttpUtility.UrlDecode(Url.Action("Employees", "api/EmployeeAPI"))">
     <table id="tblEmployees" class="display" width="100%" style="display: none;">
@@ -27,8 +28,6 @@
 <div id="divEmployeesSpinner" style="padding-top: 150px; text-align: center; display: block;">
     <div class="spinner-border"></div>
 </div>
-
-<!-- Edit Employee Modal -->
 <div id="divEditEmployeeDialog" style="display: none;">
     <label for="editFirstName">First Name:</label>
     <input type="text" id="editFirstName" name="editFirstName" class="edit-input" autocomplete="off">
@@ -42,7 +41,7 @@
     <label for="editDateHired">Date Hired:</label>
     <input type="text" id="editDateHired" name="editDateHired" class="edit-input" autocomplete="off">
     <br /><br />
-    <div class="row dialog-row-btn">
+    <div class="row justify-content-center dialog-row-btn">
         <div class="col-sm-2">
             <button id="btnSaveEmployee" type="button" class="ui-button ui-widget ui-corner-all edit-btn" onclick="SaveEmployeeEditModal()">Save</button>
         </div>
@@ -52,5 +51,4 @@
     </div>
     <input type="hidden" id="hdnEmployeeID" name="hdnEmployeeID" value="">
 </div>
-
 <script src="~/js/Employees.js" asp-append-version="true" async></script>
