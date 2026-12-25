@@ -10,9 +10,8 @@
 <br />
 <div id="divCreateProject" class="pb-3" style="display: none;"><a class="editor-create create-project-link">+ Create new Project</a></div>
 <div id="divIndex" class="text-center"
-     data-get-projects-url="@HttpUtility.UrlDecode(Url.Action("Projects", "api/CurrentProjects"))"
-     data-post-or-patch-project-url="@HttpUtility.UrlDecode(Url.Action("Project", "api/CurrentProjects"))"
-     data-delete-project-url="@HttpUtility.UrlDecode(Url.Action("Project", "api/CurrentProjects"))">
+     data-projects-api-endpoint="@HttpUtility.UrlDecode(Url.Action("Projects", "api/CurrentProjects"))"
+     data-project-api-endpoint="@HttpUtility.UrlDecode(Url.Action("Project", "api/CurrentProjects"))">
     <table id="tblProjects" class="display" width="100%" style="display: none;">
         <thead>
             <tr>

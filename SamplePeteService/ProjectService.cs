@@ -46,6 +46,7 @@ namespace SamplePeteService
             _context.Entry(entity).CurrentValues.SetValues(tblProject);
 
             _context.Update(entity);
+
             await _context.SaveChangesAsync().ConfigureAwait(false);
         }
 
@@ -54,6 +55,7 @@ namespace SamplePeteService
             TblProject entity = await _context.TblProjects.FindAsync(tblProject.ProjectID).ConfigureAwait(false);
 
             _context.Remove(entity);
+
             await _context.SaveChangesAsync().ConfigureAwait(false);
         }
     }

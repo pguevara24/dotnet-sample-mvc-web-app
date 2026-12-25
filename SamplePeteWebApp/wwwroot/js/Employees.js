@@ -1,3 +1,6 @@
+const employeesApiEndpoint = $("#divEmployees").data("employeesApiEndpoint");
+const employeeApiEndpoint = $("#divEmployees").data("employeeApiEndpoint");
+
 $(document).ready(() => {
     WireEventsToElements();
     GetEmployeesAsync();
@@ -18,30 +21,35 @@ function WireEventsToElements() {
         });
     });
 
-    $("#editDateHired").datepicker();
+    $("#dpEditDateHired").datepicker({ dateFormat: "mm/dd/yy" });
 }
 
 async function GetEmployeesAsync() {
-    const urlGetEmployees = $("#divEmployees").data("getEmployeesUrl");
-
     try {
-        const response = await fetch(urlGetEmployees, {
+        const response = await fetch(employeesApiEndpoint, {
             method: 'GET',
             headers: {
-                'Accept': 'application/json'
-            }
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+            },
+            global: true,
+            dataType: 'json'
         });
 
         if (!response.ok) {
             toastr.error("Error loading employees");
+
             return;
         }
 
         const employees = await response.json();
+
         BuildEmployeesDataTable(employees);
     }
     catch (error) {
         toastr.error("Error loading employees");
+
         console.error(error);
     }
 }
@@ -68,6 +76,7 @@ function BuildEmployeesDataTable(employees) {
                 orderable: false
             }
         ],
+        order: [[2, "asc"], [1, "asc"]],
         columnDefs: [
             {
                 targets: [0],
@@ -76,20 +85,35 @@ function BuildEmployeesDataTable(employees) {
             },
             {
                 targets: [4],
-                render: DataTable.render.moment('YYYY-MM-DDTHH:mm:ss', 'MM/DD/YYYY')
+                render: function (data, type) {
+                    if (type !== 'display' && type !== 'filter') {
+                        return data;
+                    }
+
+                    const date = moment(data);
+                    return date.isValid() ? date.format('MM/DD/YYYY') : data;
+                }
             }
-        ],
-        order: [[2, "asc"], [1, "asc"]],
+        ],        
         stateSave: true,
-        stateSaveCallback: function (settings, data) {
-            localStorage.setItem('tblEmployees', JSON.stringify(data));
+        stateSaveCallback: function (oSettings, oData) {
+            localStorage.setItem('tblEmployees', JSON.stringify(oData));
         },
         stateLoadCallback: function () {
             return JSON.parse(localStorage.getItem('tblEmployees'));
         }
     });
 
-    // Event handlers for Edit and Delete icons
+    // New record link click event
+    $('a.editor-create').on('click', function (e) {
+        e.preventDefault();
+
+        $('#divEditEmployeeDialog').dialog('open');
+
+        $("#txtFirstName").blur();
+    });
+
+    // Edit record icon click event
     $('#tblEmployees').on('click', 'td.editor-edit', function (e) {
         const row = $(this).closest('tr');
         const data = $('#tblEmployees').DataTable().row(row).data();
@@ -97,16 +121,18 @@ function BuildEmployeesDataTable(employees) {
         e.preventDefault();
 
         $("#hdnEmployeeID").val(data['employeeID']);
-        $("#editFirstName").val(data['firstName']);
-        $("#editLastName").val(data['lastName']);
-        $("#editPositionTitle").val(data['positionTitle']);
-        $("#editDateHired").val(new Date(data['dateHired']).toLocaleDateString("en-US"));
+        $("#txtFirstName").val(data['firstName']);
+        $("#txtLastName").val(data['lastName']);
+        $("#txtPositionTitle").val(data['positionTitle']);
+        const dateHired = moment(data['dateHired']);
+        $("#dpEditDateHired").val(dateHired.isValid() ? dateHired.format("MM/DD/YYYY") : "");
 
         $('#divEditEmployeeDialog').dialog('open');
 
-        $("#editFirstName").blur();
+        $("#txtFirstName").blur();
     });
 
+    // Delete a record icon click event
     $('#tblEmployees').on('click', 'td.editor-delete', function (e) {
         const row = $(this).closest('tr');
         const data = $('#tblEmployees').DataTable().row(row).data();
@@ -142,80 +168,86 @@ function BuildEmployeesDataTable(employees) {
         });
     });
 
-    $('#divEmployeesSpinner').hide();
-    $('#tblEmployees').show();
-}
-
-function ShowSpinnerHideTable() {
-    $('#tblEmployees').hide();
-    $('#divEmployeesSpinner').show();
-}
-
-function HideSpinnerShowTable() {
-    $('#divEmployeesSpinner').hide();
-    $('#tblEmployees').show();
+    HideSpinnerShowTable();
 }
 
 function SaveEmployeeEditModal() {
+    const dateHired = $("#dpEditDateHired").datepicker("getDate");
+    if (!dateHired) {
+        toastr.error("Enter a valid Date Hired");
+        return;
+    }
+
     ShowSpinnerHideTable();
 
     $('#tblEmployees').DataTable().destroy();
 
-    SaveEmployeeAsync();
+    SaveEmployeeAsync(dateHired);
 }
 
-async function SaveEmployeeAsync() {
+async function SaveEmployeeAsync(dateHired) {
     const employeeId = $("#hdnEmployeeID").val();
-    const firstName = $("#editFirstName").val();
-    const lastName = $("#editLastName").val();
-    const positionTitle = $("#editPositionTitle").val();
-    const dateHiredString = $("#editDateHired").val();
-    const dateHiredParse = Date.parse(dateHiredString);
-    const dateHired = new Date(dateHiredParse);
-
+    const firstName = $("#txtFirstName").val();
+    const lastName = $("#txtLastName").val();
+    const positionTitle = $("#txtPositionTitle").val();
     const employee = {
-        employeeID: employeeId,
-        firstName: firstName,
-        lastName: lastName,
-        positionTitle: positionTitle,
-        dateHired: dateHired
+        EmployeeID: employeeId,
+        FirstName: firstName,
+        LastName: lastName,
+        PositionTitle: positionTitle,
+        DateHired: moment(dateHired).format("YYYY-MM-DD[T]00:00:00")
     };
+    const restMethod = employeeId != "" ? "PATCH" : "POST";
 
     try {
-        const response = await fetch('/api/EmployeeAPI/Employee', {
-            method: 'PATCH',
+        const response = await fetch(`${employeeApiEndpoint}`, {
+            method: restMethod,
             headers: {
+                'Accept': 'application/json',
                 'Content-Type': 'application/json',
-                'Accept': 'application/json'
+                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
             },
+            global: true,
+            dataType: 'json',
             body: JSON.stringify(employee)
         });
 
         if (!response.ok) {
             toastr.error("Error occurred");
-            GetEmployeesAsync();
+
             return;
         }
+        else {
+            if (employeeId != "") {
+                toastr.success("Employee updated");
+            }
+            else {
+                toastr.success("Employee created");
+            }
+        }
 
-        toastr.success("Employee updated");
-        CloseEmployeeEditModal();
         GetEmployeesAsync();
+
+        CloseEmployeeEditModal();
     }
     catch (error) {
         toastr.error("Error occurred");
+
         console.error(error);
-        GetEmployeesAsync();
     }
 }
 
 async function DeleteEmployeeAsync(employee) {
     try {
-        const response = await fetch('/api/EmployeeAPI/Employee', {
+        const response = await fetch(`${employeeApiEndpoint}`, {
             method: 'DELETE',
             headers: {
+                'Accept': 'application/json',
                 'Content-Type': 'application/json',
-                'Accept': 'application/json'
+                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
             },
+            global: true,
+            dataType: 'json',
             body: JSON.stringify(employee)
         });
 
@@ -230,17 +262,29 @@ async function DeleteEmployeeAsync(employee) {
     }
     catch (error) {
         toastr.error("Error occurred");
+
         console.error(error);
-        GetEmployeesAsync();
     }
 }
 
 function CloseEmployeeEditModal() {
     $("#hdnEmployeeID").val("");
-    $("#editFirstName").val("");
-    $("#editLastName").val("");
-    $("#editPositionTitle").val("");
-    $("#editDateHired").val("");
+    $("#txtFirstName").val("");
+    $("#txtLastName").val("");
+    $("#txtPositionTitle").val("");
+    $("#dpEditDateHired").val("");
 
     $('#divEditEmployeeDialog').dialog('close');
+}
+
+function HideSpinnerShowTable() {
+    $('#divEmployeesSpinner').hide();
+    $("#divCreateEmployee").show();
+    $('#tblEmployees').show();
+}
+
+function ShowSpinnerHideTable() {
+    $('#divEmployeesSpinner').show();    
+    $("#divCreateEmployee").hide();
+    $('#tblEmployees').hide();
 }

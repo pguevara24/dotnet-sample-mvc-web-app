@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using SamplePeteService.EntityModels;
@@ -33,6 +34,8 @@ namespace SamplePeteService
         {
             return await _context.TblEmployeeInfos
                     .AsNoTracking()
+                    .OrderBy(tblEmployeeInfo => tblEmployeeInfo.LastName)
+                    .ThenBy(tblEmployeeInfo => tblEmployeeInfo.FirstName)
                     .ToListAsync()
                     .ConfigureAwait(false);
         }
@@ -44,6 +47,7 @@ namespace SamplePeteService
             _context.Entry(entity).CurrentValues.SetValues(tblEmployeeInfo);
 
             _context.Update(entity);
+
             await _context.SaveChangesAsync().ConfigureAwait(false);
         }
 
@@ -52,6 +56,7 @@ namespace SamplePeteService
             TblEmployeeInfo entity = await _context.TblEmployeeInfos.FindAsync(tblEmployeeInfo.EmployeeID).ConfigureAwait(false);
 
             _context.Remove(entity);
+
             await _context.SaveChangesAsync().ConfigureAwait(false);
         }
     }
