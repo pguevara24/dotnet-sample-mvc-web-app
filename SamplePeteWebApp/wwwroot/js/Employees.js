@@ -1,5 +1,5 @@
-const employeesApiEndpoint = $("#divEmployees").data("employeesApiEndpoint");
-const employeeApiEndpoint = $("#divEmployees").data("employeeApiEndpoint");
+const employeesApiEndpoint = $("#divEmployees").data('employeesApiEndpoint');
+const employeeApiEndpoint = $("#divEmployees").data('employeeApiEndpoint');
 
 $(document).ready(() => {
     WireEventsToElements();
@@ -21,7 +21,7 @@ function WireEventsToElements() {
         });
     });
 
-    $("#dpEditDateHired").datepicker({ dateFormat: "mm/dd/yy" });
+    $("#dpEditDateHired").datepicker({ dateFormat: 'mm/dd/yy' });
 }
 
 async function GetEmployeesAsync() {
@@ -105,7 +105,7 @@ function BuildEmployeesDataTable(employees) {
     });
 
     // New record link click event
-    $('a.editor-create').on('click', function (e) {
+    $("a.editor-create").on('click', function (e) {
         e.preventDefault();
 
         $('#divEditEmployeeDialog').dialog('open');
@@ -114,9 +114,9 @@ function BuildEmployeesDataTable(employees) {
     });
 
     // Edit record icon click event
-    $('#tblEmployees').on('click', 'td.editor-edit', function (e) {
+    $("#tblEmployees").on('click', 'td.editor-edit', function (e) {
         const row = $(this).closest('tr');
-        const data = $('#tblEmployees').DataTable().row(row).data();
+        const data = $("#tblEmployees").DataTable().row(row).data();
 
         e.preventDefault();
 
@@ -125,17 +125,17 @@ function BuildEmployeesDataTable(employees) {
         $("#txtLastName").val(data['lastName']);
         $("#txtPositionTitle").val(data['positionTitle']);
         const dateHired = moment(data['dateHired']);
-        $("#dpEditDateHired").val(dateHired.isValid() ? dateHired.format("MM/DD/YYYY") : "");
+        $("#dpEditDateHired").val(dateHired.isValid() ? dateHired.format('MM/DD/YYYY') : "");
 
-        $('#divEditEmployeeDialog').dialog('open');
+        $("#divEditEmployeeDialog").dialog('open');
 
         $("#txtFirstName").blur();
     });
 
     // Delete a record icon click event
-    $('#tblEmployees').on('click', 'td.editor-delete', function (e) {
+    $("#tblEmployees").on('click', 'td.editor-delete', function (e) {
         const row = $(this).closest('tr');
-        const data = $('#tblEmployees').DataTable().row(row).data();
+        const data = $("#tblEmployees").DataTable().row(row).data();
         const employee = {
             employeeID: data['employeeID'],
             firstName: data['firstName'],
@@ -150,10 +150,22 @@ function BuildEmployeesDataTable(employees) {
             title: "Are you sure?",
             text: `Delete Employee: ${employee.firstName} ${employee.lastName}`,
             icon: "warning",
-            buttons: [
-                'Yes',
-                'No'
-            ],
+            buttons: {                
+                confirm: {
+                    text: "Yes",
+                    value: null,
+                    visible: true,
+                    className: "swal-action-button",
+                    closeModal: true
+                },
+                cancel: {
+                    text: "No",
+                    value: true,
+                    visible: true,
+                    className: "swal-action-button",
+                    closeModal: true,
+                }
+            },
             dangerMode: true,
         }).then(function (isConfirm) {
             if (!isConfirm) {
@@ -274,17 +286,17 @@ function CloseEmployeeEditModal() {
     $("#txtPositionTitle").val("");
     $("#dpEditDateHired").val("");
 
-    $('#divEditEmployeeDialog').dialog('close');
+    $("#divEditEmployeeDialog").dialog('close');
 }
 
 function HideSpinnerShowTable() {
-    $('#divEmployeesSpinner').hide();
+    $("#divEmployeesSpinner").hide();
     $("#divCreateEmployee").show();
-    $('#tblEmployees').show();
+    $("#tblEmployees").show();
 }
 
 function ShowSpinnerHideTable() {
-    $('#divEmployeesSpinner').show();    
+    $("#divEmployeesSpinner").show();    
     $("#divCreateEmployee").hide();
-    $('#tblEmployees').hide();
+    $("#tblEmployees").hide();
 }

@@ -1,5 +1,5 @@
-﻿const projectsApiEndpoint = $("#divIndex").data("projectsApiEndpoint");
-const projectApiEndpoint = $("#divIndex").data("projectApiEndpoint");
+﻿const projectsApiEndpoint = $("#divIndex").data('projectsApiEndpoint');
+const projectApiEndpoint = $("#divIndex").data('projectApiEndpoint');
 
 $(document).ready(() => {
     WireEventsToElements();
@@ -120,7 +120,7 @@ function BuildProjectsDatatable(projects) {
     $('a.editor-create').on('click', function (e) {
         e.preventDefault();
 
-        $('#divEditProjectDialog').dialog('open');
+        $("#divEditProjectDialog").dialog('open');
 
         $("#txtProjectName").blur();
     });
@@ -136,8 +136,8 @@ function BuildProjectsDatatable(projects) {
         $("#txtProjectName").val(data['projectName']);
         const startDate = moment(data['startDate']);
         const endDate = moment(data['endDate']);
-        $("#dpEditProjectStartDate").val(startDate.isValid() ? startDate.format("MM/DD/YYYY") : "");
-        $("#dpEditProjectEndDate").val(endDate.isValid() ? endDate.format("MM/DD/YYYY") : "");
+        $("#dpEditProjectStartDate").val(startDate.isValid() ? startDate.format('MM/DD/YYYY') : "");
+        $("#dpEditProjectEndDate").val(endDate.isValid() ? endDate.format('MM/DD/YYYY') : "");
 
         $('#divEditProjectDialog').dialog('open');
 
@@ -161,10 +161,22 @@ function BuildProjectsDatatable(projects) {
             title: "Are you sure?",
             text: `Delete Project: ${project.projectName}`,
             icon: "warning",
-            buttons: [
-                'Yes',
-                'No'
-            ],
+            buttons: {                
+                confirm: {
+                    text: "Yes",
+                    value: null,
+                    visible: true,
+                    className: "swal-action-button",
+                    closeModal: true
+                },
+                cancel: {
+                    text: "No",
+                    value: true,
+                    visible: true,
+                    className: "swal-action-button",
+                    closeModal: true,
+                }
+            },
             dangerMode: true,
         }).then(function (isConfirm) {
             if (!isConfirm) {
@@ -183,8 +195,8 @@ function BuildProjectsDatatable(projects) {
 }
 
 function SaveProjectEditModal() {
-    const startDate = $("#dpEditProjectStartDate").datepicker("getDate");
-    const endDate = $("#dpEditProjectEndDate").datepicker("getDate");
+    const startDate = $("#dpEditProjectStartDate").datepicker('getDate');
+    const endDate = $("#dpEditProjectEndDate").datepicker('getDate');
     if (!startDate || !endDate) {
         toastr.error("Enter valid Start Date and End Date");
         return;
@@ -192,7 +204,7 @@ function SaveProjectEditModal() {
 
     ShowSpinnerHideTable();
 
-    $('#tblProjects').DataTable().destroy();
+    $("#tblProjects").DataTable().destroy();
 
     SaveProjectAsync(startDate, endDate);
 }
@@ -203,8 +215,8 @@ async function SaveProjectAsync(startDate, endDate) {
     const project = {
         ProjectID: projectID,
         ProjectName: projectName,
-        StartDate: moment(startDate).format("YYYY-MM-DD[T]00:00:00"),
-        EndDate: moment(endDate).format("YYYY-MM-DD[T]00:00:00")
+        StartDate: moment(startDate).format('YYYY-MM-DD[T]00:00:00'),
+        EndDate: moment(endDate).format('YYYY-MM-DD[T]00:00:00')
     };
     const restMethod = projectID != "" ? "PATCH" : "POST";
 
@@ -283,7 +295,7 @@ function CloseProjectEditModal() {
     $("#dpEditProjectStartDate").val("");
     $("#dpEditProjectEndDate").val("");
 
-    $('#divEditProjectDialog').dialog('close');
+    $("#divEditProjectDialog").dialog('close');
 }
 
 function HideSpinnerShowTable() {
