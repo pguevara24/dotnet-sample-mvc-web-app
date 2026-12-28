@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
@@ -10,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using SamplePeteService;
 using SamplePeteService.EntityModels;
+using SamplePeteService.Interfaces;
 using SamplePeteWeb;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
@@ -52,7 +54,12 @@ app.UseHttpsRedirection();
  */
 if (builder.Configuration.GetSection("PeteSampleAppSettings:SeedSampleProjects").Value != null && bool.Parse(builder.Configuration.GetSection("PeteSampleAppSettings:SeedSampleProjects").Value))
 {
-    await SeedInMemoryDatabase();
+    await SeedProjects();
+}
+
+if (builder.Configuration.GetSection("PeteSampleAppSettings:SeedSamplePositions").Value != null && bool.Parse(builder.Configuration.GetSection("PeteSampleAppSettings:SeedSamplePositions").Value))
+{
+    await SeedPositions();
 }
 
 if (builder.Configuration.GetSection("PeteSampleAppSettings:SeedSampleEmployees").Value != null && bool.Parse(builder.Configuration.GetSection("PeteSampleAppSettings:SeedSampleEmployees").Value))
@@ -72,7 +79,7 @@ app.MapRazorPages();
 
 app.Run();
 
-async Task SeedInMemoryDatabase()
+async Task SeedProjects()
 {
     string seedDataPath = Path.Combine(AppContext.BaseDirectory, "SeedData", "projects.json");
     await using FileStream seedDataStream = File.OpenRead(seedDataPath);
@@ -88,30 +95,73 @@ async Task SeedInMemoryDatabase()
     }
 }
 
+async Task SeedPositions()
+{
+    string seedDataPath = Path.Combine(AppContext.BaseDirectory, "SeedData", "positions.json");
+    await using FileStream seedDataStream = File.OpenRead(seedDataPath);
+    List<LutPosition> positions = await JsonSerializer.DeserializeAsync<List<LutPosition>>(seedDataStream)
+        ?? throw new InvalidDataException($"Position seed data in '{seedDataPath}' is empty or invalid.");
+
+    using IServiceScope scope = app.Services.CreateScope();
+    IPositionService positionService = scope.ServiceProvider.GetRequiredService<IPositionService>();
+
+    foreach (LutPosition position in positions)
+    {
+        await positionService.CreatePositionAsync(position).ConfigureAwait(false);
+    }
+}
+
 async Task SeedEmployees()
 {
     string seedDataPath = Path.Combine(AppContext.BaseDirectory, "SeedData", "employees.json");
     await using FileStream seedDataStream = File.OpenRead(seedDataPath);
-    List<TblEmployeeInfo> employees = await JsonSerializer.DeserializeAsync<List<TblEmployeeInfo>>(seedDataStream)
+    List<EmployeeSeedData> employees = await JsonSerializer.DeserializeAsync<List<EmployeeSeedData>>(seedDataStream)
         ?? throw new InvalidDataException($"Employee seed data in '{seedDataPath}' is empty or invalid.");
 
     using IServiceScope scope = app.Services.CreateScope();
     IEmployeeService employeeService = scope.ServiceProvider.GetRequiredService<IEmployeeService>();
+    IPositionService positionService = scope.ServiceProvider.GetRequiredService<IPositionService>();
+    List<LutPosition> positions = await positionService.GetPositionsAsync().ConfigureAwait(false);
+    Dictionary<string, string> positionIds = positions
+        .GroupBy(position => position.Position, StringComparer.OrdinalIgnoreCase)
+        .ToDictionary(group => group.Key, group => group.First().PositionId, StringComparer.OrdinalIgnoreCase);
 
-    foreach (TblEmployeeInfo employee in employees)
+    foreach (EmployeeSeedData employeeSeedData in employees)
     {
+        if (!positionIds.TryGetValue(employeeSeedData.PositionTitle, out string positionId))
+        {
+            throw new InvalidDataException($"No seeded position matches '{employeeSeedData.PositionTitle}' in '{seedDataPath}'.");
+        }
+
+        TblEmployeeInfo employee = new()
+        {
+            FirstName = employeeSeedData.FirstName,
+            LastName = employeeSeedData.LastName,
+            PositionID = positionId,
+            DateHired = employeeSeedData.DateHired
+        };
+
         await employeeService.CreateEmployeeAsync(employee).ConfigureAwait(false);
     }
 }
 
 namespace SamplePeteWeb
 {
+    public sealed class EmployeeSeedData
+    {
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string PositionTitle { get; set; }
+        public DateTime DateHired { get; set; }
+    }
+
     public static class SamplePeteWebAppServiceCollection
     {
         public static IServiceCollection AddServices(this IServiceCollection services)
         {
             services.AddScoped<IProjectService, ProjectService>();
             services.AddScoped<IEmployeeService, EmployeeService>();
+            services.AddScoped<IPositionService, PositionService>();
 
             return services;
         }

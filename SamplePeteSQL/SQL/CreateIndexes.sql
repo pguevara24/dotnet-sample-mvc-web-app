@@ -4,7 +4,7 @@
 -- =============================================
 
 -- =============================================
--- 6. CREATE INDEXES
+-- 7. CREATE INDEXES
 -- =============================================
 
 USE [PeteDatabase];
@@ -14,6 +14,7 @@ GO
 -- the composite primary key.
 
 -- Index for EmployeeID foreign key
+
 IF NOT EXISTS
 (
     SELECT 1

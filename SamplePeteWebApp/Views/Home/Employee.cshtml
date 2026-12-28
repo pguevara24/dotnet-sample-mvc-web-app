@@ -11,7 +11,8 @@
 <div id="divCreateEmployee" class="pb-3" style="display: none;"><a class="editor-create create-employee-link">+ Create new Employee</a></div>
 <div id="divEmployees" class="text-center"
      data-employees-api-endpoint="@HttpUtility.UrlDecode(Url.Action("Employees", "api/EmployeeAPI"))"
-     data-employee-api-endpoint="@HttpUtility.UrlDecode(Url.Action("Employee", "api/EmployeeAPI"))">
+     data-employee-api-endpoint="@HttpUtility.UrlDecode(Url.Action("Employee", "api/EmployeeAPI"))"
+     data-positions-api-endpoint="@HttpUtility.UrlDecode(Url.Action("Positions", "api/PositionAPI"))">
     <table id="tblEmployees" class="display" width="100%" style="display: none;">
         <thead>
             <tr>
@@ -36,8 +37,8 @@
     <label for="txtLastName">Last Name:</label>
     <input type="text" id="txtLastName" name="txtLastName" class="edit-input" autocomplete="off">
     <br /><br />
-    <label for="txtPositionTitle">Position Title:</label>
-    <input type="text" id="txtPositionTitle" name="txtPositionTitle" class="edit-input" autocomplete="off">
+    <label for="ddlPosition">Position Title:</label>
+    <select id="ddlPosition" name="ddlPosition" class="edit-input"></select>
     <br /><br />
     <label for="dpEditDateHired">Date Hired:</label>
     <input type="text" id="dpEditDateHired" name="dpEditDateHired" class="edit-input" autocomplete="off">

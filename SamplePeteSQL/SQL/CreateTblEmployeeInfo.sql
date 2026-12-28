@@ -4,7 +4,7 @@
 -- =============================================
 
 -- =============================================
--- 3. CREATE TABLE: tblEmployeeInfo
+-- 4. CREATE TABLE: tblEmployeeInfo
 -- =============================================
 
 USE [PeteDatabase];
@@ -17,7 +17,7 @@ BEGIN
         [EmployeeID] VARCHAR(50) NOT NULL,
         [FirstName] NVARCHAR(MAX) NOT NULL,
         [LastName] NVARCHAR(MAX) NOT NULL,
-        [PositionTitle] VARCHAR(MAX) NOT NULL,
+        [PositionID] VARCHAR(50) NOT NULL,
         [DateHired] DATETIME NOT NULL,
 
         CONSTRAINT [PK_tblEmployeeInfo]

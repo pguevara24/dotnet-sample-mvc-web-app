@@ -4,17 +4,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using SamplePeteService.EntityModels;
+using SamplePeteService.Interfaces;
 
 namespace SamplePeteService
 {
-    public interface IEmployeeService
-    {
-        Task CreateEmployeeAsync(TblEmployeeInfo tblEmployeeInfo);
-        Task DeleteEmployeeAsync(TblEmployeeInfo tblEmployeeInfo);
-        Task<List<TblEmployeeInfo>> GetEmployeesAsync();
-        Task UpdateEmployeeAsync(TblEmployeeInfo tblEmployeeInfo);
-    }
-
     /// <summary>
     /// CRUD functions for TblEmployeeInfo table
     /// </summary>

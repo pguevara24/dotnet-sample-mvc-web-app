@@ -65,5 +65,6 @@
     <None Include="SQL\CreateJncProjectEmployees.sql" />
     <None Include="SQL\CreateForeignKeys.sql" />
     <None Include="SQL\CreateIndexes.sql" />
+    <None Include="SQL\CreateLutPositions.sql" />
   </ItemGroup>
 </Project>

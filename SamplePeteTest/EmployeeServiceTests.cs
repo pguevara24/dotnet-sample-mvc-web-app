@@ -21,7 +21,7 @@ namespace SamplePeteTest
             {
                 FirstName = "Some",
                 LastName = "Person",
-                PositionTitle = "Temp",
+                PositionID = Guid.NewGuid().ToString(),
                 DateHired = DateTime.Now
             };
         }
@@ -79,7 +79,7 @@ namespace SamplePeteTest
 
             // assert
             lstTblEmployeeInfo = await _employeeService.GetEmployeesAsync().ConfigureAwait(false);
-            Assert.IsTrue(string.Compare(lstTblEmployeeInfo[0].FirstName, "Special") == 0);
+            Assert.AreEqual(0, string.Compare(lstTblEmployeeInfo[0].FirstName, "Special"));
         }
 
         [TestMethod]
@@ -95,7 +95,7 @@ namespace SamplePeteTest
 
             // assert
             lstTblEmployeeInfo = await _employeeService.GetEmployeesAsync().ConfigureAwait(false);
-            Assert.IsTrue(lstTblEmployeeInfo.Count == 0);
+            Assert.IsEmpty(lstTblEmployeeInfo);
         }
     }
 }

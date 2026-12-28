@@ -17,6 +17,7 @@ namespace SamplePeteService
         {
         }
 
+        public virtual DbSet<LutPosition> LutPositions { get; set; }
         public virtual DbSet<JncProjectEmployee> JncProjectEmployees { get; set; }
         public virtual DbSet<TblEmployeeInfo> TblEmployeeInfos { get; set; }
         public virtual DbSet<TblProject> TblProjects { get; set; }
@@ -34,6 +35,22 @@ namespace SamplePeteService
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.HasAnnotation("Relational:Collation", "SQL_Latin1_General_CP1_CI_AS");
+
+            modelBuilder.Entity<LutPosition>(entity =>
+            {
+                entity.HasKey(e => e.PositionId);
+
+                entity.ToTable("lutPositions");
+
+                entity.Property(e => e.PositionId)
+                    .HasMaxLength(50)
+                    .IsUnicode(false)
+                    .HasColumnName("PositionID");
+                entity.Property(e => e.Position)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+            });
 
             modelBuilder.Entity<JncProjectEmployee>(entity =>
             {
@@ -82,16 +99,19 @@ namespace SamplePeteService
                     .HasMaxLength(50)
                     .IsUnicode(false)
                     .HasColumnName("EmployeeID");
-
                 entity.Property(e => e.DateHired).HasColumnType("datetime");
-
                 entity.Property(e => e.FirstName).IsRequired();
-
                 entity.Property(e => e.LastName).IsRequired();
-
-                entity.Property(e => e.PositionTitle)
+                entity.Property(e => e.PositionID)
                     .IsRequired()
-                    .IsUnicode(false);
+                    .HasMaxLength(50)
+                    .IsUnicode(false)
+                    .HasColumnName("PositionID");
+
+                entity.HasOne(d => d.Position).WithMany(p => p.TblEmployeeInfo)
+                    .HasForeignKey(d => d.PositionID)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_tblEmployeeInfo_lutPositions_PositionTitle");
             });
 
             modelBuilder.Entity<TblProject>(entity =>

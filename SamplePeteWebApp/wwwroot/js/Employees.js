@@ -1,9 +1,12 @@
 const employeesApiEndpoint = $("#divEmployees").data('employeesApiEndpoint');
 const employeeApiEndpoint = $("#divEmployees").data('employeeApiEndpoint');
+const positionsApiEndpoint = $("#divEmployees").data('positionsApiEndpoint');
 
-$(document).ready(() => {
+$(document).ready(async () => {
     WireEventsToElements();
-    GetEmployeesAsync();
+    if (await GetPositionsAsync()) {
+        await GetEmployeesAsync();
+    }
 });
 
 function WireEventsToElements() {
@@ -22,6 +25,35 @@ function WireEventsToElements() {
     });
 
     $("#dpEditDateHired").datepicker({ dateFormat: 'mm/dd/yy' });
+}
+
+async function GetPositionsAsync() {
+    try {
+        const response = await fetch(positionsApiEndpoint, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
+
+        if (!response.ok) {
+            toastr.error("Error loading positions");
+            return false;
+        }
+
+        const positions = await response.json();
+        const positionSelect = $("#ddlPosition");
+        positionSelect.empty().append(new Option("Select a position", ""));
+
+        positions.forEach(position => {
+            positionSelect.append(new Option(position.position, position.positionId));
+        });
+
+        return true;
+    }
+    catch (error) {
+        toastr.error("Error loading positions");
+        console.error(error);
+        return false;
+    }
 }
 
 async function GetEmployeesAsync() {
@@ -123,7 +155,7 @@ function BuildEmployeesDataTable(employees) {
         $("#hdnEmployeeID").val(data['employeeID']);
         $("#txtFirstName").val(data['firstName']);
         $("#txtLastName").val(data['lastName']);
-        $("#txtPositionTitle").val(data['positionTitle']);
+        $("#ddlPosition").val(data['positionID']);
         const dateHired = moment(data['dateHired']);
         $("#dpEditDateHired").val(dateHired.isValid() ? dateHired.format('MM/DD/YYYY') : "");
 
@@ -140,7 +172,7 @@ function BuildEmployeesDataTable(employees) {
             employeeID: data['employeeID'],
             firstName: data['firstName'],
             lastName: data['lastName'],
-            positionTitle: data['positionTitle'],
+            positionID: data['positionID'],
             dateHired: new Date(data['dateHired'])
         };
 
@@ -190,6 +222,11 @@ function SaveEmployeeEditModal() {
         return;
     }
 
+    if (!$("#ddlPosition").val()) {
+        toastr.error("Select a position");
+        return;
+    }
+
     ShowSpinnerHideTable();
 
     $('#tblEmployees').DataTable().destroy();
@@ -201,12 +238,12 @@ async function SaveEmployeeAsync(dateHired) {
     const employeeId = $("#hdnEmployeeID").val();
     const firstName = $("#txtFirstName").val();
     const lastName = $("#txtLastName").val();
-    const positionTitle = $("#txtPositionTitle").val();
+    const positionId = $("#ddlPosition").val();
     const employee = {
         EmployeeID: employeeId,
         FirstName: firstName,
         LastName: lastName,
-        PositionTitle: positionTitle,
+        PositionID: positionId,
         DateHired: moment(dateHired).format("YYYY-MM-DD[T]00:00:00")
     };
     const restMethod = employeeId != "" ? "PATCH" : "POST";
@@ -283,7 +320,7 @@ function CloseEmployeeEditModal() {
     $("#hdnEmployeeID").val("");
     $("#txtFirstName").val("");
     $("#txtLastName").val("");
-    $("#txtPositionTitle").val("");
+    $("#ddlPosition").val("");
     $("#dpEditDateHired").val("");
 
     $("#divEditEmployeeDialog").dialog('close');

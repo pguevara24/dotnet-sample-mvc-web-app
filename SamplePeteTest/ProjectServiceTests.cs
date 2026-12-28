@@ -78,7 +78,7 @@ namespace SamplePeteTest
 
             // assert
             lstTblProject = await _projectService.GetProjectsAsync().ConfigureAwait(false);
-            Assert.IsTrue(string.Compare(lstTblProject[0].ProjectName, "A Project") == 0);
+            Assert.AreEqual(0, string.Compare(lstTblProject[0].ProjectName, "A Project"));
         }
 
         [TestMethod]
@@ -94,7 +94,7 @@ namespace SamplePeteTest
 
             // assert
             lstTblProject = await _projectService.GetProjectsAsync().ConfigureAwait(false);
-            Assert.IsTrue(lstTblProject.Count == 0);
+            Assert.IsEmpty(lstTblProject);
         }
     }
 }

@@ -4,7 +4,7 @@
 -- =============================================
 
 -- =============================================
--- 4. CREATE TABLE: jncProjectEmployees
+-- 5. CREATE TABLE: jncProjectEmployees
 -- =============================================
 
 USE [PeteDatabase];

@@ -1,8 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using SamplePeteService;
 using SamplePeteService.EntityModels;
+using SamplePeteService.Interfaces;
 using SamplePeteWeb.Helpers;
 
 namespace SamplePeteWeb.Controllers

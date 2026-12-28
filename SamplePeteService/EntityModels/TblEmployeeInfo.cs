@@ -21,10 +21,11 @@ namespace SamplePeteService.EntityModels
         [Required]
         public string LastName { get; set; }
         [Required]
-        public string PositionTitle { get; set; }
+        public string PositionID { get; set; }
         [Required]
         public DateTime DateHired { get; set; }
 
-        public virtual ICollection<JncProjectEmployee> JncProjectEmployees { get; set; }
+        public virtual LutPosition Position { get; set; }
+        public virtual ICollection<JncProjectEmployee> JncProjectEmployees { get; set; }        
     }
 }

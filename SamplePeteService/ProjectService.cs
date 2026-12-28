@@ -4,17 +4,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using SamplePeteService.EntityModels;
+using SamplePeteService.Interfaces;
 
 namespace SamplePeteService
 {
-    public interface IProjectService
-    {
-        Task CreateProjectAsync(TblProject tblProject);
-        Task DeleteProjectAsync(TblProject tblProject);
-        Task<List<TblProject>> GetProjectsAsync();
-        Task UpdateProjectAsync(TblProject tblProject);
-    }
-
     /// <summary>
     /// CRUD functions for TblProject table
     /// </summary>
