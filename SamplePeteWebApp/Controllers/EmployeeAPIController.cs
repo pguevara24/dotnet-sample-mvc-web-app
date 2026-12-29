@@ -29,7 +29,7 @@ namespace SamplePeteWeb.Controllers
             List<TblEmployeeInfo> employees = await _employeeService.GetEmployeesAsync().ConfigureAwait(false);
             List<LutPosition> positions = await _positionService.GetPositionsAsync().ConfigureAwait(false);
             Dictionary<string, string> positionNames = positions.ToDictionary(position => position.PositionId, position => position.Position);
-            List<object> employeeRows = new();
+            List<object> employeeRows = [];
 
             foreach (TblEmployeeInfo employee in employees)
             {

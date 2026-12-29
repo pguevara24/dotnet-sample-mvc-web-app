@@ -8,11 +8,11 @@
 
 <div class="text-center"><h1 class="display-4 pt-1">Current Projects</h1></div>
 <br />
-<div id="divCreateProject" class="pb-3" style="display: none;"><a class="editor-create create-project-link">+ Create new Project</a></div>
+<div id="divCreateProject" class="pb-3 is-hidden"><a class="editor-create create-project-link">+ Create new Project</a></div>
 <div id="divIndex" class="text-center"
      data-projects-api-endpoint="@HttpUtility.UrlDecode(Url.Action("Projects", "api/CurrentProjects"))"
      data-project-api-endpoint="@HttpUtility.UrlDecode(Url.Action("Project", "api/CurrentProjects"))">
-    <table id="tblProjects" class="display" width="100%" style="display: none;">
+    <table id="tblProjects" class="display data-table is-hidden">
         <thead>
             <tr>
                 <th class="dt-head-left">Project ID</th>
@@ -25,10 +25,10 @@
         </thead>
     </table>
 </div>
-<div id="divSpinnerLoading" style="padding-top: 150px; text-align: center; display: block;">
+<div id="divSpinnerLoading" class="loading-indicator">
     <div class="spinner-border"></div>
 </div>
-<div id="divEditProjectDialog" style="display: none;">
+<div id="divEditProjectDialog" class="is-hidden">
     <label for="txtProjectName">Project Name:</label>
     <input type="text" id="txtProjectName" name="txtProjectName" class="edit-input" autocomplete="off">
     <br /><br />

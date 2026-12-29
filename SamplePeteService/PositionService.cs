@@ -8,6 +8,9 @@ using System.Threading.Tasks;
 
 namespace SamplePeteService
 {
+    /// <summary>
+    /// CRUD functions for LutPositions table
+    /// </summary>
     public class PositionService(Context context) : IPositionService
     {
         private readonly Context _context = context;
