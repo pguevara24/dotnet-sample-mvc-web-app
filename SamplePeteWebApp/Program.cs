@@ -6,12 +6,14 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using SamplePeteService;
 using SamplePeteService.EntityModels;
 using SamplePeteService.Interfaces;
+using SamplePeteService.Models;
 using SamplePeteWeb;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
@@ -20,7 +22,9 @@ bool UseInMemoryDatabase = builder.Configuration.GetSection("PeteSampleAppSettin
 
 if (UseInMemoryDatabase)
 {
-    builder.Services.AddDbContext<Context>(config => config.UseInMemoryDatabase("MemoryBaseDataBase"));
+    builder.Services.AddDbContext<Context>(config =>
+        config.UseInMemoryDatabase("MemoryBaseDataBase")
+              .ConfigureWarnings(warnings => warnings.Ignore(InMemoryEventId.TransactionIgnoredWarning)));
 }
 else
 {
@@ -65,6 +69,11 @@ if (builder.Configuration.GetSection("PeteSampleAppSettings:SeedSamplePositions"
 if (builder.Configuration.GetSection("PeteSampleAppSettings:SeedSampleEmployees").Value != null && bool.Parse(builder.Configuration.GetSection("PeteSampleAppSettings:SeedSampleEmployees").Value))
 {
     await SeedEmployees();
+}
+
+if (UseInMemoryDatabase && builder.Configuration.GetSection("PeteSampleAppSettings:SeedSampleProjectEmployees").Value != null && bool.Parse(builder.Configuration.GetSection("PeteSampleAppSettings:SeedSampleProjectEmployees").Value))
+{
+    await SeedProjectEmployees();
 }
 
 app.UseStaticFiles();
@@ -145,8 +154,54 @@ async Task SeedEmployees()
     }
 }
 
+async Task SeedProjectEmployees()
+{
+    string seedDataPath = Path.Combine(AppContext.BaseDirectory, "SeedData", "projectEmployees.json");
+    await using FileStream seedDataStream = File.OpenRead(seedDataPath);
+    List<ProjectEmployeeSeedData> projectEmployees = await JsonSerializer.DeserializeAsync<List<ProjectEmployeeSeedData>>(seedDataStream)
+        ?? throw new InvalidDataException($"Project employee seed data in '{seedDataPath}' is empty or invalid.");
+
+    using IServiceScope scope = app.Services.CreateScope();
+    Context context = scope.ServiceProvider.GetRequiredService<Context>();
+    List<TblProject> projects = await context.TblProjects.AsNoTracking().ToListAsync().ConfigureAwait(false);
+    List<TblEmployeeInfo> employees = await context.TblEmployeeInfos.AsNoTracking().ToListAsync().ConfigureAwait(false);
+    Dictionary<string, string> projectIds = projects.ToDictionary(project => project.ProjectName, project => project.ProjectID, StringComparer.OrdinalIgnoreCase);
+    Dictionary<string, string> employeeIds = employees.ToDictionary(employee => $"{employee.FirstName} {employee.LastName}", employee => employee.EmployeeID, StringComparer.OrdinalIgnoreCase);
+
+    foreach (ProjectEmployeeSeedData projectEmployeeSeedData in projectEmployees)
+    {
+        if (!projectIds.TryGetValue(projectEmployeeSeedData.ProjectName, out string projectId))
+        {
+            throw new InvalidDataException($"No seeded project matches '{projectEmployeeSeedData.ProjectName}' in '{seedDataPath}'.");
+        }
+
+        if (!employeeIds.TryGetValue(projectEmployeeSeedData.EmployeeName, out string employeeId))
+        {
+            throw new InvalidDataException($"No seeded employee matches '{projectEmployeeSeedData.EmployeeName}' in '{seedDataPath}'.");
+        }
+
+        await context.JncProjectEmployees.AddAsync(new JncProjectEmployee
+        {
+            FkProjectID = projectId,
+            FkEmployeeID = employeeId,
+            CreatedDate = projectEmployeeSeedData.CreatedDate,
+            ModifiedDate = projectEmployeeSeedData.ModifiedDate
+        }).ConfigureAwait(false);
+    }
+
+    await context.SaveChangesAsync().ConfigureAwait(false);
+}
+
 namespace SamplePeteWeb
 {
+    public sealed class ProjectEmployeeSeedData
+    {
+        public string ProjectName { get; set; }
+        public string EmployeeName { get; set; }
+        public DateTime CreatedDate { get; set; }
+        public DateTime ModifiedDate { get; set; }
+    }
+
     public sealed class EmployeeSeedData
     {
         public string FirstName { get; set; }

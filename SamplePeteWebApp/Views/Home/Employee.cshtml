@@ -8,12 +8,12 @@
 
 <div class="text-center"><h1 class="display-4 pt-1">Current Employees</h1></div>
 <br />
-<div id="divCreateEmployee" class="pb-3" style="display: none;"><a class="editor-create create-employee-link">+ Create new Employee</a></div>
+<div id="divCreateEmployee" class="pb-3 is-hidden"><a class="editor-create create-employee-link">+ Create new Employee</a></div>
 <div id="divEmployees" class="text-center"
      data-employees-api-endpoint="@HttpUtility.UrlDecode(Url.Action("Employees", "api/EmployeeAPI"))"
      data-employee-api-endpoint="@HttpUtility.UrlDecode(Url.Action("Employee", "api/EmployeeAPI"))"
      data-positions-api-endpoint="@HttpUtility.UrlDecode(Url.Action("Positions", "api/PositionAPI"))">
-    <table id="tblEmployees" class="display" width="100%" style="display: none;">
+    <table id="tblEmployees" class="display data-table is-hidden">
         <thead>
             <tr>
                 <th class="dt-head-left">Employee ID</th>
@@ -27,10 +27,10 @@
         </thead>
     </table>
 </div>
-<div id="divEmployeesSpinner" style="padding-top: 150px; text-align: center; display: block;">
+<div id="divEmployeesSpinner" class="loading-indicator">
     <div class="spinner-border"></div>
 </div>
-<div id="divEditEmployeeDialog" style="display: none;">
+<div id="divEditEmployeeDialog" class="is-hidden">
     <label for="txtFirstName">First Name:</label>
     <input type="text" id="txtFirstName" name="txtFirstName" class="edit-input" autocomplete="off">
     <br /><br />

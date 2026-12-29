@@ -14,6 +14,7 @@
     <Content Update="SeedData\projects.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Update="SeedData\employees.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Update="SeedData\positions.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Update="SeedData\projectEmployees.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

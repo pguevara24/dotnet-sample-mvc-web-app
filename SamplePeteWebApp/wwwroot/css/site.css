@@ -1,6 +1,19 @@
 ﻿/* Please see documentation at https://docs.microsoft.com/aspnet/core/client-side/bundling-and-minification
 for details on configuring this project to bundle and minify static web assets. */
 
+.is-hidden {
+    display: none;
+}
+
+.data-table {
+    width: 100%;
+}
+
+.loading-indicator {
+    padding-top: 150px;
+    text-align: center;
+}
+
 .dialog-row-btn {
     width: 99% !important;
 }
@@ -15,61 +28,93 @@ for details on configuring this project to bundle and minify static web assets. 
 
 .edit-btn {
     width: 90px;
+    background-color: #ffffff;
 }
 
 .swal-footer {
     text-align: center;
 }
 
-.create-project-link, .create-employee-link {
-    color: black;
+.create-project-link,
+.create-employee-link {
+    color: #000000;
     cursor: pointer;
 }
 
-.create-project-link:hover, .create-employee-link:hover {
-    color: black;
+.create-project-link:hover,
+.create-employee-link:hover {
+    color: #000000;
     cursor: pointer;
     text-decoration: underline !important;
 }
 
 a.navbar-brand {
-  white-space: normal;
-  text-align: center;
-  word-break: break-all;
+    white-space: normal;
+    text-align: center;
+    word-break: break-all;
 }
 
 .ui-dialog-titlebar {
-    background-color: black !important;
-    color: white !important;
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
 }
 
-/* Provide sufficient contrast against white background */
 a {
     color: #0366d6;
 }
 
 .btn-primary {
-  color: #fff;
-  background-color: #1b6ec2;
-  border-color: #1861ac;
+    color: #FFFFFF;
+    background-color: #1B6EC2;
+    border-color: #1861AC;
 }
 
-.nav-pills .nav-link.active, .nav-pills .show > .nav-link {
-  color: #fff;
-  background-color: #1b6ec2;
-  border-color: #1861ac;
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+    color: #FFFFFF;
+    background-color: #1B6EC2;
+    border-color: #1861AC;
 }
 
 [id^="dt-length-"] {
-  margin-right: 10px !important;
+    margin-right: 10px !important;
 }
 
-.ui-button.ui-state-active, .ui-button:active {
-    background: #000000 !important;
-    color: white !important;
+@media (max-width: 575.98px) {
+    div.dt-container .dt-layout-row:first-child {
+        display: flex !important;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.25rem;
+    }
+
+    div.dt-container .dt-layout-row:first-child .dt-layout-cell {
+        display: flex !important;
+        flex: 0 1 auto;
+        align-items: center;
+        width: auto !important;
+        min-width: 0;
+        padding: 0.25rem 0;
+    }
+
+    div.dt-container .dt-layout-row:first-child .dt-length,
+    div.dt-container .dt-layout-row:first-child .dt-search {
+        white-space: nowrap;
+    }
+
+    div.dt-container .dt-layout-row:first-child .dt-search input {
+        width: clamp(5rem, 24vw, 7rem);
+        margin-left: 0.25rem;
+    }
 }
 
-/* Override SweetAlert defaults for the app's confirmation buttons. */
+.ui-button.ui-state-active,
+.ui-button:active {
+    background: #000000;
+    color: #FFFFFF;
+}
+
 .swal-button.swal-action-button {
     background-color: #f6f6f6;
     color: #454545;
@@ -85,7 +130,6 @@ a {
     color: #2b2b2b;
 }
 
-/* Keep active and focus states consistent with the neutral button style. */
 .swal-button.swal-action-button:active,
 .swal-button.swal-action-button:focus {
     background-color: #ededed;
@@ -95,48 +139,94 @@ a {
     outline: none;
 }
 
-/* Sticky footer styles
--------------------------------------------------- */
+.ui-dialog .ui-dialog-content {
+    background-color: #F5F5F5;
+}
+
+.ui-dialog .ui-dialog-titlebar-close {
+    background: #00000000 !important;
+    border: none !important;
+    outline: none !important;
+    text-indent: 0 !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    overflow: hidden !important;
+    width: 28px;
+    height: 28px;
+    right: 0.75em;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border-radius: 4px;
+}
+
+.ui-dialog .ui-dialog-titlebar-close .ui-icon {
+    display: none !important;
+}
+
+.ui-dialog .ui-dialog-titlebar-close::before {
+    content: "\00d7";
+    font-size: 24px !important;
+    font-weight: 400;
+    line-height: 28px;
+    color: #FFFFFFBF !important;
+    display: block;
+    text-align: center;
+    transition: color 0.2s ease;
+}
+
+.ui-dialog .ui-dialog-titlebar-close:hover,
+.ui-dialog .ui-dialog-titlebar-close:focus {
+    background-color: #FFFFFF26 !important;
+}
+
+.ui-dialog .ui-dialog-titlebar-close:hover::before,
+.ui-dialog .ui-dialog-titlebar-close:focus::before {
+    color: #FFFFFF !important;
+}
+
+/* Sticky footer and base layout */
 html {
+    position: relative;
+    min-height: 100%;
     font-size: 14px;
 }
+
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    html {
+        font-size: 16px;
+    }
 }
 
 .border-top {
-  border-top: 1px solid #e5e5e5;
+    border-top: 1px solid #e5e5e5;
 }
+
 .border-bottom {
-  border-bottom: 1px solid #e5e5e5;
+    border-bottom: 1px solid #e5e5e5;
 }
 
 .box-shadow {
-  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
+    box-shadow: 0 .25rem .75rem #0000000D;
 }
 
 button.accept-policy {
-  font-size: 1rem;
-  line-height: inherit;
-}
-
-/* Sticky footer styles
--------------------------------------------------- */
-html {
-  position: relative;
-  min-height: 100%;
+    font-size: 1rem;
+    line-height: inherit;
 }
 
 body {
-  /* Margin bottom by footer height */
-  margin-bottom: 60px;
+    /* Margin bottom by footer height */
+    margin-bottom: 60px;
 }
+
 .footer {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  white-space: nowrap;
-  line-height: 60px; /* Vertically center the text there */
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    white-space: nowrap;
+    line-height: 60px; /* Vertically center the text there */
 }
