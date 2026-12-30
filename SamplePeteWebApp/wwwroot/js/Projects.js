@@ -11,15 +11,18 @@ function WireEventsToElements() {
     $(() => {
         $("#divEditProjectDialog").show();
 
-        $("#divEditProjectDialog").dialog({
+        const projectDialog = $("#divEditProjectDialog");
+
+        projectDialog.dialog({
             draggable: false,
             autoOpen: false,
             title: 'Edit Project',
-            maxWidth: 600,
-            maxHeight: 500,
             width: 600,
-            height: 'auto'
+            height: 'auto',
+            position: { my: "center", at: "center", of: window }
         });
+
+        ConfigureResponsiveDialog(projectDialog);
     });
 
     $("#dpEditProjectStartDate").datepicker({ dateFormat: "mm/dd/yy" });

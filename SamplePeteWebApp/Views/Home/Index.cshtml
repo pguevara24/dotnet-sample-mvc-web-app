@@ -38,13 +38,9 @@
     <label for="dpEditProjectEndDate">End Date:</label>
     <input type="text" id="dpEditProjectEndDate" name="dpEditProjectEndDate" class="edit-input" autocomplete="off">
     <br /><br />
-    <div class="row justify-content-center dialog-row-btn">
-        <div class="col-sm-2">
-            <button id="btnSave" type="button" class="ui-button ui-widget ui-corner-all edit-btn" onclick="SaveProjectEditModal()">Save</button>
-        </div>
-        <div class="col-sm-2">
-            <button id="btnCancel" type="button" class="ui-button ui-widget ui-corner-all edit-btn" onclick="CloseProjectEditModal()">Cancel</button>
-        </div>
+    <div class="dialog-row-btn">
+        <button id="btnSave" type="button" class="ui-button ui-widget ui-corner-all edit-btn" onclick="SaveProjectEditModal()">Save</button>
+        <button id="btnCancel" type="button" class="ui-button ui-widget ui-corner-all edit-btn" onclick="CloseProjectEditModal()">Cancel</button>
     </div>
     <input type="hidden" id="hdnProjectID" name="hdnProjectID" value="">
 </div>

@@ -13,15 +13,18 @@ function WireEventsToElements() {
     $(() => {
         $("#divEditEmployeeDialog").show();
 
-        $("#divEditEmployeeDialog").dialog({
+        const employeeDialog = $("#divEditEmployeeDialog");
+
+        employeeDialog.dialog({
             draggable: false,
             autoOpen: false,
             title: 'Edit Employee',
-            maxWidth: 600,
-            maxHeight: 500,
             width: 600,
-            height: 'auto'
+            height: 'auto',
+            position: { my: "center", at: "center", of: window }
         });
+
+        ConfigureResponsiveDialog(employeeDialog);
     });
 
     $("#dpEditDateHired").datepicker({ dateFormat: 'mm/dd/yy' });

@@ -43,13 +43,9 @@
     <label for="dpEditDateHired">Date Hired:</label>
     <input type="text" id="dpEditDateHired" name="dpEditDateHired" class="edit-input" autocomplete="off">
     <br /><br />
-    <div class="row justify-content-center dialog-row-btn">
-        <div class="col-sm-2">
-            <button id="btnSaveEmployee" type="button" class="ui-button ui-widget ui-corner-all edit-btn" onclick="SaveEmployeeEditModal()">Save</button>
-        </div>
-        <div class="col-sm-2">
-            <button id="btnCancelEmployee" type="button" class="ui-button ui-widget ui-corner-all edit-btn" onclick="CloseEmployeeEditModal()">Cancel</button>
-        </div>
+    <div class="dialog-row-btn">
+        <button id="btnSaveEmployee" type="button" class="ui-button ui-widget ui-corner-all edit-btn" onclick="SaveEmployeeEditModal()">Save</button>
+        <button id="btnCancelEmployee" type="button" class="ui-button ui-widget ui-corner-all edit-btn" onclick="CloseEmployeeEditModal()">Cancel</button>
     </div>
     <input type="hidden" id="hdnEmployeeID" name="hdnEmployeeID" value="">
 </div>
