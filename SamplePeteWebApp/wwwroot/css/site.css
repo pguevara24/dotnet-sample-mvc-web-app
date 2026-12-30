@@ -6,7 +6,7 @@ for details on configuring this project to bundle and minify static web assets. 
 }
 
 .data-table {
-    width: 100%;
+    width: 100% !important;
 }
 
 .loading-indicator {
